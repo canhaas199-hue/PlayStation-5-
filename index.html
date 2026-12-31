@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PlayStation 5</title>
+  <link rel="dns-prefetch" href="https://classic.minecraft.net" />
+  <link rel="preconnect" href="https://classic.minecraft.net" crossorigin />
+  <link rel="prefetch" href="https://classic.minecraft.net" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ps5-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(28, 78, 198, 0.55), transparent 48%),
+        radial-gradient(circle at 82% 72%, rgba(12, 34, 108, 0.7), transparent 52%),
+        linear-gradient(145deg, #030714 0%, #07132f 50%, #01030a 100%);
+      z-index: -3;
+    }
+
+    .ps5-bg-image {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.42;
+      filter: brightness(0.62) saturate(1.1);
+      z-index: -2;
+      transition: background-image 0.45s ease, opacity 0.45s ease;
+    }
+
+    .ps5-bg-vignette {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 38%, rgba(0,0,0,0.82) 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .ps5-particles {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px);
+      background-size: 52px 52px;
+      opacity: 0.22;
+      animation: drift 42s linear infinite;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(-52px); }
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(1.015); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .setup-card {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(12, 19, 36, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border-radius: 26px;
+      padding: 36px 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+
+    .ps-logo-svg {
+      width: 68px;
+      height: 68px;
+      margin-bottom: 18px;
+      fill: #fff;
+      filter: drop-shadow(0 0 18px rgba(0, 112, 209, 0.8));
+    }
+
+    .setup-title {
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 300;
+      margin-bottom: 8px;
+    }
+
+    .setup-subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.68);
+      margin-bottom: 26px;
+    }
+
+    .setup-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .setup-option {
+      background: rgba(255,255,255,0.06);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 14px 18px;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .setup-option:hover, .setup-option.selected {
+      background: rgba(255,255,255,0.14);
+      border-color: #fff;
+      box-shadow: 0 0 18px rgba(255,255,255,0.22);
+    }
+
+    .setup-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.22);
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 20px;
+    }
+
+    .setup-input:focus {
+      border-color: #00a8ff;
+    }
+
+    .btn-primary {
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 32px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 22px rgba(255,255,255,0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .setup-step { display: none; }
+    .setup-step.active { display: block; animation: fadeIn 0.3s ease; }
+
+    .ps-press-btn {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin: 26px auto;
+      animation: pulseRing 2s infinite;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .ps-press-btn:hover {
+      background: rgba(255,255,255,0.22);
+      transform: scale(1.08);
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.45); }
+      70% { box-shadow: 0 0 0 24px rgba(255,255,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+    }
+
+    .profile-card {
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 24px;
+      padding: 28px 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .profile-card:hover {
+      transform: translateY(-4px) scale(1.03);
+      border-color: #fff;
+      background: rgba(255,255,255,0.16);
+      box-shadow: 0 20px 50px rgba(0, 112, 209, 0.35);
+    }
+
+    .avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0070d1, #00d2ff);
+      border: 3px solid rgba(255,255,255,0.85);
+      box-shadow: 0 0 25px rgba(0, 168, 255, 0.45);
+    }
+
+    .avatar-small {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      background: linear-gradient(135deg, #0070d1, #00d2ff);
+      border: 2px solid rgba(255,255,255,0.85);
+    }
+
+    #screen-home {
+      justify-content: flex-start;
+      align-items: stretch;
+      padding: 24px 44px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 26px;
+      gap: 12px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .nav-tab {
+      font-size: 20px;
+      color: rgba(255,255,255,0.52);
+      font-weight: 400;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .nav-tab.active {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255,255,255,0.22);
+    }
+
+    .clock {
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 0.4px;
+    }
+
+    .tiles-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 4px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .tiles-row::-webkit-scrollbar { display: none; }
+
+    .game-tile {
+      position: relative;
+      flex: 0 0 auto;
+      width: 108px;
+      height: 108px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.14);
+      cursor: pointer;
+      background: #111622;
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 0 12px 26px rgba(0,0,0,0.5);
+    }
+
+    .game-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .game-tile.active, .game-tile:hover {
+      width: 138px;
+      height: 138px;
+      border: 3px solid #fff;
+      box-shadow: 0 0 30px rgba(255,255,255,0.38);
+      transform: translateY(-4px);
+    }
+
+    .yt-tile-bg {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ff0000 0%, #b30000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-info {
+      margin-top: auto;
+      margin-bottom: 42px;
+      max-width: 560px;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 6vw, 50px);
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.85);
+    }
+
+    .hero-desc {
+      font-size: clamp(14px, 2.5vw, 16px);
+      color: rgba(255,255,255,0.84);
+      line-height: 1.45;
+      margin-bottom: 22px;
+    }
+
+    .hero-play-btn {
+      background: rgba(255,255,255,0.94);
+      color: #000;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 38px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .hero-play-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 26px rgba(255,255,255,0.5);
+    }
+
+    #settings-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #settings-modal.active {
+      display: flex;
+    }
+
+    @media (max-width: 640px) {
+      #screen-home {
+        padding: 18px 18px 26px 18px;
+      }
+      .topbar {
+        margin-bottom: 18px;
+      }
+      .nav-tabs {
+        gap: 18px;
+      }
+      .nav-tab {
+        font-size: 17px;
+      }
+      .top-right {
+        gap: 10px;
+      }
+      .clock {
+        font-size: 15px;
+      }
+      .game-tile {
+        width: 88px;
+        height: 88px;
+        border-radius: 16px;
+      }
+      .game-tile.active, .game-tile:hover {
+        width: 112px;
+        height: 112px;
+      }
+      .hero-info {
+        margin-bottom: 20px;
+      }
+      .hero-play-btn {
+        width: 100%;
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ps5-bg"></div>
+  <div class="ps5-bg-image" id="ps5-bg-image"></div>
+  <div class="ps5-bg-vignette"></div>
+  <div class="ps5-particles"></div>
+
+  <div id="screen-setup" class="screen">
+    <div class="setup-card">
+      <svg class="ps-logo-svg" viewBox="0 0 64 64">
+        <path d="M24.2 12.6v35.7l7.9 2.5V22.3c0-1.6.7-2.7 1.9-2.3 1.4.4 1.7 1.7 1.7 3.3v10.9c4.7 2.3 8.4-.1 8.4-6.3 0-6.2-2.2-9-8.5-11.2-2.8-.9-7.6-2.4-11.4-4.1zM7 46.8c-3.1-1-3.6-3.2-2.2-4.6 1.3-1.2 3.5-2.1 5.9-2.9l11.2-4v5.7l-8.1 2.9c-1.5.5-1.7 1.3-.5 1.7 1.2.4 3.4.2 4.9-.3l3.7-1.3v5.1c-4.3 1.1-9.9.9-14.9-2.3zm49.6-4.1c-2.6-.9-6.6-1.1-10.3-.2l-8.3 2.9v-5.6l11.4-4.1c2.8-1 5.5-.9 7.8.1 2.5 1.1 3.3 3.1 1.8 4.8-1 1.2-2.4 2.1-2.4 2.1z"/>
+      </svg>
+
+      <div class="setup-step active" id="step-lang">
+        <h1 class="setup-title">Willkommen bei PlayStation 5</h1>
+        <p class="setup-subtitle">Wähle deine Sprache aus</p>
+        <div class="setup-options">
+          <button class="setup-option selected" onclick="selectLang(this, 'Deutsch')"><span>Deutsch (Deutschland)</span><span>✓</span></button>
+          <button class="setup-option" onclick="selectLang(this, 'English')"><span>English (United States)</span><span></span></button>
+          <button class="setup-option" onclick="selectLang(this, 'Español')"><span>Español</span><span></span></button>
+        </div>
+        <button class="btn-primary" onclick="nextSetupStep('step-time')">Weiter</button>
+      </div>
+
+      <div class="setup-step" id="step-time">
+        <h1 class="setup-title">Datum & Uhrzeit</h1>
+        <p class="setup-subtitle">Wähle deine Zeitzone</p>
+        <div class="setup-options">
+          <button class="setup-option selected" onclick="selectTz(this, 'UTC+1 (Berlin)')"><span>UTC+01:00 Berlin, Wien, Zürich</span><span>✓</span></button>
+          <button class="setup-option" onclick="selectTz(this, 'UTC+0 (London)')"><span>UTC+00:00 London</span><span></span></button>
+          <button class="setup-option" onclick="selectTz(this, 'UTC-5 (New York)')"><span>UTC-05:00 New York</span><span></span></button>
+        </div>
+        <button class="btn-primary" onclick="nextSetupStep('step-account')">Weiter</button>
+      </div>
+
+      <div class="setup-step" id="step-account">
+        <h1 class="setup-title">Konto erstellen</h1>
+        <p class="setup-subtitle">Gib deinen PlayStation-Namen ein</p>
+        <input type="text" id="setup-username" class="setup-input" placeholder="z. B. Phantom Shark" value="Phantom Shark" />
+        <button class="btn-primary" onclick="finishSetup()">Einrichtung abschließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-boot" class="screen">
+    <svg class="ps-logo-svg" viewBox="0 0 64 64" style="width:88px;height:88px;">
+      <path d="M24.2 12.6v35.7l7.9 2.5V22.3c0-1.6.7-2.7 1.9-2.3 1.4.4 1.7 1.7 1.7 3.3v10.9c4.7 2.3 8.4-.1 8.4-6.3 0-6.2-2.2-9-8.5-11.2-2.8-.9-7.6-2.4-11.4-4.1zM7 46.8c-3.1-1-3.6-3.2-2.2-4.6 1.3-1.2 3.5-2.1 5.9-2.9l11.2-4v5.7l-8.1 2.9c-1.5.5-1.7 1.3-.5 1.7 1.2.4 3.4.2 4.9-.3l3.7-1.3v5.1c-4.3 1.1-9.9.9-14.9-2.3zm49.6-4.1c-2.6-.9-6.6-1.1-10.3-.2l-8.3 2.9v-5.6l11.4-4.1c2.8-1 5.5-.9 7.8.1 2.5 1.1 3.3 3.1 1.8 4.8-1 1.2-2.4 2.1-2.4 2.1z"/>
+    </svg>
+    <p style="font-size:18px;color:rgba(255,255,255,0.85);margin-top:8px;text-align:center;">Drücke die PS-Taste auf dem Controller</p>
+    <button class="ps-press-btn" onclick="showScreen('screen-login')" title="PS-Taste drücken">
+      <svg viewBox="0 0 64 64" width="42" height="42" fill="#fff">
+        <path d="M24.2 12.6v35.7l7.9 2.5V22.3c0-1.6.7-2.7 1.9-2.3 1.4.4 1.7 1.7 1.7 3.3v10.9c4.7 2.3 8.4-.1 8.4-6.3 0-6.2-2.2-9-8.5-11.2-2.8-.9-7.6-2.4-11.4-4.1zM7 46.8c-3.1-1-3.6-3.2-2.2-4.6 1.3-1.2 3.5-2.1 5.9-2.9l11.2-4v5.7l-8.1 2.9c-1.5.5-1.7 1.3-.5 1.7 1.2.4 3.4.2 4.9-.3l3.7-1.3v5.1c-4.3 1.1-9.9.9-14.9-2.3zm49.6-4.1c-2.6-.9-6.6-1.1-10.3-.2l-8.3 2.9v-5.6l11.4-4.1c2.8-1 5.5-.9 7.8.1 2.5 1.1 3.3 3.1 1.8 4.8-1 1.2-2.4 2.1-2.4 2.1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="screen-login" class="screen">
+    <h1 style="font-size:clamp(24px,5vw,32px);font-weight:300;margin-bottom:32px;text-align:center;">Wer benutzt diesen Controller?</h1>
+    <div class="profile-card" onclick="enterHome()">
+      <div class="avatar" id="login-avatar">P</div>
+      <div style="font-size:21px;font-weight:600;" id="login-username">Phantom Shark</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.65);">Anmelden</div>
+    </div>
+  </div>
+
+  <div id="screen-home" class="screen">
+    <div class="topbar">
+      <div class="nav-tabs">
+        <div class="nav-tab active" onclick="switchTab(this, 'games')">Spiele</div>
+        <div class="nav-tab" onclick="switchTab(this, 'media')">Medien</div>
+      </div>
+      <div class="top-right">
+        <button class="icon-btn" onclick="openSettings()" title="Einstellungen">⚙️</button>
+        <div class="avatar-small" id="home-avatar" title="Profil">P</div>
+        <div class="clock" id="ps5-clock">21:30</div>
+      </div>
+    </div>
+
+    <div class="tiles-row" id="tiles-row"></div>
+
+    <div class="hero-info">
+      <div class="hero-title" id="hero-title">GTA 5</div>
+      <div class="hero-desc" id="hero-desc">Erlebe Los Santos direkt im Browser.</div>
+      <button class="hero-play-btn" id="hero-play-btn" onclick="launchActiveGame()">Spielen</button>
+    </div>
+  </div>
+
+  <div id="settings-modal">
+    <div class="setup-card" style="max-width:440px;">
+      <h2 style="font-size:22px;margin-bottom:10px;">Einstellungen</h2>
+      <p style="color:rgba(255,255,255,0.65);font-size:14px;margin-bottom:22px;" id="settings-info"></p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <button class="btn-secondary" onclick="resetConsole()">Konsole zurücksetzen</button>
+        <button class="btn-primary" onclick="closeSettings()">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const games = [
+      {
+        id: 'gta5',
+        title: 'GTA 5',
+        type: 'games',
+        url: 'https://playgta5.com',
+        image: 'https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png',
+        desc: 'Erlebe Los Santos direkt im Browser.'
+      },
+      {
+        id: 'minecraft',
+        title: 'Minecraft',
+        type: 'games',
+        url: 'https://classic.minecraft.net',
+        image: 'https://upload.wikimedia.org/wikipedia/en/b/b6/Minecraft_2024_cover_art.png',
+        desc: 'Baue, entdecke und erschaffe deine eigene Welt in Minecraft Classic.'
+      },
+      {
+        id: 'fortnite',
+        title: 'Fortnite OG',
+        type: 'games',
+        url: 'https://fortwebgame.net',
+        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/FortniteLogo.svg/640px-FortniteLogo.svg.png',
+        desc: 'Springe ab in die klassische Battle-Royale-Action.'
+      },
+      {
+        id: 'rocketleague',
+        title: 'Rocket League',
+        type: 'games',
+        url: 'https://wasm.rip',
+        image: 'https://upload.wikimedia.org/wikipedia/commons/e/e0/Rocket_League_coverart.jpg',
+        desc: 'Rasante Auto-Fußball-Action direkt im Web.'
+      },
+      {
+        id: 'youtube',
+        title: 'YouTube',
+        type: 'media',
+        url: 'https://www.youtube.com',
+        image: null,
+        isYouTube: true,
+        desc: 'Schaue Videos, Livestreams und Musik.'
+      }
+    ];
+
+    let setupData = {
+      lang: 'Deutsch',
+      tz: 'UTC+1 (Berlin)',
+      username: 'Phantom Shark'
+    };
+
+    let activeGame = games[0];
+    let currentTab = 'games';
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function selectLang(btn, lang) {
+      btn.parentElement.querySelectorAll('.setup-option').forEach(b => {
+        b.classList.remove('selected');
+        b.lastElementChild.textContent = '';
+      });
+      btn.classList.add('selected');
+      btn.lastElementChild.textContent = '✓';
+      setupData.lang = lang;
+    }
+
+    function selectTz(btn, tz) {
+      btn.parentElement.querySelectorAll('.setup-option').forEach(b => {
+        b.classList.remove('selected');
+        b.lastElementChild.textContent = '';
+      });
+      btn.classList.add('selected');
+      btn.lastElementChild.textContent = '✓';
+      setupData.tz = tz;
+    }
+
+    function nextSetupStep(stepId) {
+      document.querySelectorAll('.setup-step').forEach(s => s.classList.remove('active'));
+      document.getElementById(stepId).classList.add('active');
+    }
+
+    function finishSetup() {
+      const nameInput = document.getElementById('setup-username').value.trim();
+      setupData.username = nameInput || 'Phantom Shark';
+      localStorage.setItem('ps5_web_config', JSON.stringify(setupData));
+      applyUserProfile();
+      enterHome();
+    }
+
+    function applyUserProfile() {
+      const initial = setupData.username.charAt(0).toUpperCase();
+      document.getElementById('login-username').textContent = setupData.username;
+      document.getElementById('login-avatar').textContent = initial;
+      document.getElementById('home-avatar').textContent = initial;
+      document.getElementById('settings-info').textContent =
+        `Konto: ${setupData.username} • Sprache: ${setupData.lang} • Zeitzone: ${setupData.tz}`;
+    }
+
+    function enterHome() {
+      showScreen('screen-home');
+      renderTiles(currentTab);
+      const list = getVisibleGames(currentTab);
+      if (list.length) selectGame(list[0]);
+    }
+
+    function getVisibleGames(filter) {
+      return games.filter(g => g.type === filter);
+    }
+
+    function renderTiles(filter = 'games') {
+      const row = document.getElementById('tiles-row');
+      row.innerHTML = '';
+      const list = getVisibleGames(filter);
+      list.forEach(game => {
+        const tile = document.createElement('div');
+        tile.className = 'game-tile' + (activeGame.id === game.id ? ' active' : '');
+        tile.dataset.id = game.id;
+        if (game.isYouTube) {
+          tile.innerHTML = `
+            <div class="yt-tile-bg">
+              <svg viewBox="0 0 64 44" width="52" height="36" fill="#fff">
+                <path d="M25 31V13l17 9-17 9z"/>
+              </svg>
+            </div>`;
+        } else {
+          tile.innerHTML = `<img src="${game.image}" alt="${game.title}" loading="eager" />`;
+        }
+        tile.onmouseenter = () => selectGame(game);
+        tile.onclick = () => {
+          selectGame(game);
+          window.open(game.url, '_blank', 'noopener');
+        };
+        row.appendChild(tile);
+      });
+    }
+
+    function selectGame(game) {
+      activeGame = game;
+      document.getElementById('hero-title').textContent = game.title;
+      document.getElementById('hero-desc').textContent = game.desc;
+      document.getElementById('hero-play-btn').textContent = game.type === 'media' ? 'Öffnen' : 'Spielen';
+
+      const bgImg = document.getElementById('ps5-bg-image');
+      if (game.image) {
+        bgImg.style.backgroundImage = `url('${game.image}')`;
+        bgImg.style.opacity = '0.42';
+      } else {
+        bgImg.style.backgroundImage = 'none';
+        bgImg.style.opacity = '0';
+      }
+
+      document.querySelectorAll('.game-tile').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === game.id);
+      });
+    }
+
+    function switchTab(tabEl, mode) {
+      currentTab = mode;
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      tabEl.classList.add('active');
+      renderTiles(mode);
+      const list = getVisibleGames(mode);
+      if (list.length) selectGame(list[0]);
+    }
+
+    function launchActiveGame() {
+      window.open(activeGame.url, '_blank', 'noopener');
+    }
+
+    function openSettings() {
+      document.getElementById('settings-modal').classList.add('active');
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.remove('active');
+    }
+
+    function resetConsole() {
+      if (confirm('Willst du die Web-Konsole wirklich zurücksetzen?')) {
+        localStorage.removeItem('ps5_web_config');
+        location.reload();
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('ps5-clock').textContent = `${hh}:${mm}`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    const saved = localStorage.getItem('ps5_web_config');
+    if (saved) {
+      setupData = JSON.parse(saved);
+      applyUserProfile();
+      showScreen('screen-boot');
+    } else {
+      showScreen('screen-setup');
+    }
+  </script>
+</body>
+</html>
